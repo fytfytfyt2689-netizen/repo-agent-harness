@@ -1,0 +1,10 @@
+{
+  "samples": 915,
+  "peak_vram_mib": 74262.0,
+  "total_vram_mib": 81920.0,
+  "avg_gpu_util_pct": 99.41,
+  "peak_gpu_util_pct": 100.0,
+  "peak_temp_c": 69.0,
+  "avg_power_w": 353.2,
+  "peak_power_w": 448.5
+}

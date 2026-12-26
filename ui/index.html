@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoHarness — SSE Trace & HITL Viewer</title>
+  <style>
+    :root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--fg:#e6edf3;--muted:#8b949e;--ok:#3fb950;--err:#f85149;--warn:#d29922;--acc:#58a6ff}
+    *{box-sizing:border-box} body{margin:0;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);color:var(--fg);padding:16px}
+    header{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:12px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    input,select,button{background:#0d1117;color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;font:inherit}
+    input[name="task"]{flex:1;min-width:260px}
+    button{cursor:pointer;background:#238636;border-color:#2ea043;font-weight:600}
+    button.danger{background:#da3633;border-color:#f85149} button:disabled{opacity:.45;cursor:not-allowed}
+    .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .badge{background:#0d1117;border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-size:12px}
+    .ok{color:var(--ok);border-color:var(--ok)} .err{color:var(--err);border-color:var(--err)} .warn{color:var(--warn);border-color:var(--warn)} .acc{color:var(--acc);border-color:var(--acc)}
+    #trace{display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto}
+    .ev{border-left:3px solid var(--bd);background:var(--card);padding:8px 10px;border-radius:4px;white-space:pre-wrap;word-break:break-word}
+    .ev.tool{border-color:var(--acc)} .ev.guard{border-color:var(--warn)} .ev.verify{border-color:#a371f7} .ev.final{border-color:var(--ok)} .ev.error{border-color:var(--err)}
+    .meta{color:var(--muted);font-size:11px;margin-bottom:4px}
+    dialog{background:var(--card);color:var(--fg);border:1px solid var(--warn);border-radius:10px;width:min(780px,94vw);padding:16px}
+    dialog::backdrop{background:rgba(0,0,0,.72)}
+    .diff{background:#0d1117;border:1px solid var(--bd);border-radius:6px;padding:10px;max-height:46vh;overflow:auto;font-size:12px}
+    .diff .add{color:var(--ok);display:block} .diff .del{color:var(--err);display:block} .diff .hdr{color:var(--acc);display:block}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <strong>RepoHarness</strong>
+      <input id="workspace" value="." placeholder="workspace path" style="width:220px" />
+      <input id="task" name="task" placeholder="Describe debugging or audit task..." />
+      <select id="mode"><option value="B2" selected>B2 (Full Harness)</option><option value="B1">B1 (+Guards)</option><option value="B0">B0 (Naive ReAct)</option></select>
+      <button id="startBtn">Start Run</button>
+      <button id="cancelBtn" class="danger" disabled>Cancel</button>
+    </div>
+    <div class="badges">
+      <span id="bRun" class="badge">Run: —</span>
+      <span id="bStatus" class="badge">Status: IDLE</span>
+      <span id="bCache" class="badge acc">Prefix Cache: 0.0%</span>
+      <span id="bTokens" class="badge">Tokens: 0 in / 0 out</span>
+      <span id="bCost" class="badge">Cost: ¥0.0000</span>
+      <span id="bTools" class="badge">Tools: 0 (err 0 / heal 0)</span>
+      <span id="bVerify" class="badge">Verifier: —</span>
+    </div>
+  </header>
+  <main id="trace"></main>
+  <dialog id="hitlModal">
+    <h3 style="margin:0 0 6px;color:var(--warn)">HITL Approval Required</h3>
+    <div id="hitlMeta" class="meta"></div>
+    <div id="hitlDiff" class="diff"></div>
+    <div class="row" style="margin-top:10px">
+      <input id="hitlReason" placeholder="Optional approval/rejection reason..." style="flex:1" />
+      <button id="approveBtn">Approve & Resume</button>
+      <button id="rejectBtn" class="danger">Reject</button>
+    </div>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const EVENTS = ["run_start","step_start","thought_delta","tool_call","tool_result","guard_triggered","hitl_required","hitl_resolved","verifier_start","verifier_result","metrics_update","final","cancelled","error"];
+    let runId = null, es = null, lastId = 0, thoughtEl = null;
+
+    const setStatus = (s, cls = "") => { $("bStatus").textContent = `Status: ${s}`; $("bStatus").className = `badge ${cls}`; };
+    const addCard = (cls, title, body) => {
+      thoughtEl = null;
+      const d = document.createElement("div"); d.className = `ev ${cls}`;
+      d.innerHTML = `<div class="meta"></div><div class="body"></div>`;
+      d.querySelector(".meta").textContent = title;
+      d.querySelector(".body").textContent = typeof body === "string" ? body : JSON.stringify(body, null, 2);
+      $("trace").appendChild(d); $("trace").scrollTop = $("trace").scrollHeight;
+      return d;
+    };
+    const updateMetrics = (m) => {
+      if (!m) return;
+      $("bCache").textContent = `Prefix Cache: ${((m.cache_hit_rate || 0) * 100).toFixed(1)}% (${m.prompt_cache_hit_tokens || 0}/${m.prompt_tokens || 0})`;
+      $("bTokens").textContent = `Tokens: ${m.prompt_tokens || 0} in / ${m.completion_tokens || 0} out`;
+      $("bCost").textContent = `Cost: ¥${Number(m.estimated_cost_rmb || 0).toFixed(4)}`;
+      $("bTools").textContent = `Tools: ${m.tool_calls || 0} (err ${m.tool_errors || 0} / heal ${m.tool_self_healed || 0})`;
+    };
+    const renderDiff = (diffText) => {
+      const box = $("hitlDiff"); box.innerHTML = "";
+      (diffText || "(no diff preview)").split("\n").forEach((line) => {
+        const sp = document.createElement("span");
+        sp.className = line.startsWith("+") && !line.startsWith("+++") ? "add" : line.startsWith("-") && !line.startsWith("---") ? "del" : line.startsWith("@@") ? "hdr" : "";
+        sp.textContent = line; box.appendChild(sp);
+      });
+    };
+    function connectStream(after = 0) {
+      if (es) es.close();
+      es = new EventSource(`/runs/${encodeURIComponent(runId)}/events?after=${after}`);
+      EVENTS.forEach((type) => es.addEventListener(type, (msg) => {
+        if (msg.lastEventId) lastId = Math.max(lastId, Number(msg.lastEventId) || 0);
+        const ev = JSON.parse(msg.data), d = ev.data || {};
+        if (type === "run_start") { setStatus("RUNNING", "acc"); addCard("", `[Step 0] run_start (${d.mode} · ${d.model})`, d.task || ""); }
+        else if (type === "step_start") addCard("", `── Step ${ev.step} ──`, "");
+        else if (type === "thought_delta") { if (!thoughtEl) thoughtEl = addCard("", `[Step ${ev.step}] thought`, "").querySelector(".body"); thoughtEl.textContent += d.delta || ""; }
+        else if (type === "tool_call") addCard("tool", `[Step ${ev.step}] tool_call → ${d.tool}`, d.arguments);
+        else if (type === "tool_result") addCard(d.ok ? "tool" : "error", `[Step ${ev.step}] tool_result ← ${d.tool} (${d.ok ? "OK" : "ERR"}${d.offloaded ? " · offloaded" : ""})`, d.preview || "");
+        else if (type === "guard_triggered") addCard("guard", `[Step ${ev.step}] guard_triggered (${d.guard})`, d.reason || d);
+        else if (type === "metrics_update") updateMetrics(d);
+        else if (type === "verifier_start") { setStatus("VERIFYING", "acc"); addCard("verify", `[Step ${ev.step}] verifier_start`, "Isolated read-only Verifier checking evidence..."); }
+        else if (type === "verifier_result") { $("bVerify").textContent = `Verifier: ${d.passed ? "PASS" : "FAIL"}`; $("bVerify").className = `badge ${d.passed ? "ok" : "err"}`; addCard("verify", `[Step ${ev.step}] verifier_result (${d.passed ? "PASS" : "FAIL"})`, d); }
+        else if (type === "hitl_required") {
+          setStatus("WAIT_HITL", "warn"); $("cancelBtn").disabled = false;
+          addCard("guard", `[Step ${ev.step}] hitl_required → ${d.tool_name}`, d.reason || "");
+          $("hitlMeta").textContent = `${d.tool_name} · ${d.arguments?.path || ""} · ${d.reason || ""}`;
+          renderDiff(d.diff_preview); $("hitlReason").value = ""; $("hitlModal").showModal(); es.close();
+        }
+        else if (type === "hitl_resolved") { setStatus("RUNNING", "acc"); addCard("tool", `[Step ${ev.step}] hitl_resolved (${d.approved ? "APPROVED" : "REJECTED"})`, d.reason || ""); }
+        else if (type === "final") { updateMetrics(d.telemetry); setStatus(d.status || "DONE", "ok"); $("cancelBtn").disabled = true; addCard("final", `[Step ${ev.step}] FINAL`, d.final_answer || d); es.close(); }
+        else if (type === "cancelled") { setStatus("CANCELLED", "warn"); $("cancelBtn").disabled = true; addCard("guard", "CANCELLED", d.reason || ""); es.close(); }
+        else if (type === "error") { setStatus("FAILED", "err"); $("cancelBtn").disabled = true; addCard("error", "ERROR", d.error || d); es.close(); }
+      }));
+    }
+    async function decideHitl(approved) {
+      $("hitlModal").close();
+      const res = await fetch(`/runs/${encodeURIComponent(runId)}/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ approved, reason: $("hitlReason").value.trim() }) });
+      if (!res.ok) return addCard("error", "Approve failed", await res.text());
+      connectStream(lastId);
+    }
+    $("startBtn").onclick = async () => {
+      const task = $("task").value.trim(), workspace = $("workspace").value.trim() || ".";
+      if (!task) return;
+      $("trace").innerHTML = ""; lastId = 0; $("bVerify").textContent = "Verifier: —"; $("bVerify").className = "badge";
+      const res = await fetch("/runs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task, workspace, mode: $("mode").value }) });
+      if (!res.ok) return addCard("error", "Failed to start run", await res.text());
+      const data = await res.json(); runId = data.run_id; $("bRun").textContent = `Run: ${runId}`; $("cancelBtn").disabled = false; connectStream(0);
+    };
+    $("cancelBtn").onclick = async () => { if (!runId) return; if (es) es.close(); await fetch(`/runs/${encodeURIComponent(runId)}/cancel`, { method: "POST" }); setStatus("CANCELLED", "warn"); $("cancelBtn").disabled = true; };
+    $("approveBtn").onclick = () => decideHitl(true);
+    $("rejectBtn").onclick = () => decideHitl(false);
+  </script>
+</body>
+</html>

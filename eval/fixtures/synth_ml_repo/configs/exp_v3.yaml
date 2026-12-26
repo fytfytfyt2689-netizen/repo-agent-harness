@@ -1,0 +1,21 @@
+experiment_id: exp_042
+seed: 202604
+model:
+  name: linear_ridge_signal_v3
+  window_size: 48
+  l2_alpha: 0.0025
+split:
+  strategy: group_time_split
+  val_ratio: 0.2
+  purge_gap: 3
+training:
+  epochs: 200
+  batch_size: 64
+  learning_rate: 0.0015
+  lr_scheduler: cosine_warmup
+  warmup_epochs: 10
+  early_stop_patience: 25
+evaluation:
+  primary_metric: macro_f1
+  secondary_metric: weighted_mae
+  threshold: 0.62

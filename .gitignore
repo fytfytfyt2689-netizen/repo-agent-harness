@@ -1,0 +1,28 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets & local env
+.env
+.env.local
+*.pem
+*.key
+
+# Runtime artifacts & checkpoints
+runs/
+.repoharness_backups/
+eval/results/*.jsonl
+eval/results/**/*.jsonl
+eval/results/**/gpu_telemetry.csv
+eval/results/**/bench_stdout.log
+eval/results/tmp_*/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

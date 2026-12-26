@@ -1,0 +1,89 @@
+{
+  "base_model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "lora_config": {
+    "r": 64,
+    "lora_alpha": 128,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "trainable_params": 275251200,
+    "total_params": 15045284864,
+    "trainable_pct": 1.829
+  },
+  "hyperparams": {
+    "epochs": 4,
+    "lr": 0.0001,
+    "grad_accum": 8,
+    "max_seq_len": 12288,
+    "warmup_ratio": 0.06,
+    "weight_decay": 0.01,
+    "bf16": true,
+    "assistant_only_loss_mask": true
+  },
+  "dataset": {
+    "train_samples": 499,
+    "val_samples": 26,
+    "mask_audit": {
+      "samples_audited": 499,
+      "total_tokens": 1738785,
+      "total_unmasked_assistant_tokens": 226161,
+      "assistant_loss_token_pct": 13.01,
+      "masked_out_observation_pct": 86.99,
+      "turn_count_mismatches": 0,
+      "forbidden_marker_leaks": 0,
+      "sample0_unmasked_previews": [
+        "I need to independently verify the claims made about repairing failing unit tests in the task_broker module. Let me start by examining the repository structure and running the tests to understand the current state.\n\n\n\n\n<",
+        "Let me examine the test file more closely to understand what's being tested, and then look at the source files mentioned in the claim to see their current implementation.\n\n\n\n\n<tool_call>\n{\"name\": \"read_file_slice\", \"argu"
+      ]
+    }
+  },
+  "init_val_loss": 0.83586,
+  "best_val_loss": 0.30649,
+  "best_val_loss_epoch": 2,
+  "epochs": [
+    {
+      "epoch": 0,
+      "train_loss": null,
+      "val_loss": 0.83586,
+      "checkpoint": null
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.50845,
+      "val_loss": 0.32823,
+      "epoch_sec": 1330.9,
+      "checkpoint": "/content/stage3_sft/lora_14b/checkpoint-epoch-1"
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.31539,
+      "val_loss": 0.30649,
+      "epoch_sec": 1329.9,
+      "checkpoint": "/content/stage3_sft/lora_14b/checkpoint-epoch-2"
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.29069,
+      "val_loss": 0.30696,
+      "epoch_sec": 1329.8,
+      "checkpoint": "/content/stage3_sft/lora_14b/checkpoint-epoch-3"
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.27659,
+      "val_loss": 0.31555,
+      "epoch_sec": 1329.8,
+      "checkpoint": "/content/stage3_sft/lora_14b/checkpoint-epoch-4"
+    }
+  ],
+  "total_optim_steps": 252,
+  "train_wall_sec": 5329.7,
+  "peak_vram_gb": 52.25
+}

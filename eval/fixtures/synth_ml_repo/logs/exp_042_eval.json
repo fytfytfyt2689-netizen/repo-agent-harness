@@ -1,0 +1,19 @@
+{
+  "exp_id": "exp_042",
+  "config_file": "configs/exp_v3.yaml",
+  "best_epoch": 184,
+  "checkpoint": "ckpt_epoch_184.bin",
+  "metrics": {
+    "val_macro_f1": 0.8735,
+    "val_weighted_mae": 0.1408,
+    "val_precision": 0.8812,
+    "val_recall": 0.8660
+  },
+  "per_sensor_f1": {
+    "sensor_alpha": 0.9120,
+    "sensor_beta": 0.8840,
+    "sensor_gamma": 0.8245
+  },
+  "eval_samples": 4800,
+  "nan_batches_skipped": 2
+}

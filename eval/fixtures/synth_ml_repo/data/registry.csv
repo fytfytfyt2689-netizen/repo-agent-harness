@@ -1,0 +1,5 @@
+exp_id,model,window_size,val_macro_f1,val_weighted_mae,best_epoch,status,notes
+exp_040,linear_ridge_signal_v2,32,0.8120,0.1840,120,completed,baseline_v2
+exp_041,linear_ridge_signal_v3,48,0.8495,0.1512,162,completed,added_warmup
+exp_042,linear_ridge_signal_v3,48,0.9140,0.1125,190,completed,reported_best_candidate
+exp_043,linear_ridge_signal_v4,64,0.8610,0.1390,138,completed,ablation_purge_gap_5

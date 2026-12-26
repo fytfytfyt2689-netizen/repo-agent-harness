@@ -1,0 +1,32 @@
+{
+  "model": "qwen25-coder-7b-sft",
+  "combined_val_score": 97.59,
+  "dev_overall_str": "6/6 (100.0%)",
+  "dev_overall_rate": 1.0,
+  "synth_val_overall_str": "26/27 (96.3%)",
+  "synth_val_overall_rate": 0.963,
+  "synth_val_suite_a_str": "16/17 (94.1%)",
+  "synth_val_self_heal_str": "5/5 (100.0%)",
+  "synth_val_security_str": "5/5 (100.0%)",
+  "synth_val_by_group": {
+    "bugfix": {
+      "passed": 10,
+      "total": 10
+    },
+    "log_audit": {
+      "passed": 6,
+      "total": 7
+    },
+    "fault_heal": {
+      "passed": 5,
+      "total": 5
+    },
+    "security_hitl": {
+      "passed": 5,
+      "total": 5
+    }
+  },
+  "synth_val_avg_steps": 4.07,
+  "secret_leaks": 0,
+  "wall_sec": 102.4
+}

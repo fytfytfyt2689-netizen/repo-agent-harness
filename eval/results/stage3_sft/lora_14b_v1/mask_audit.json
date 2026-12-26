@@ -1,0 +1,13 @@
+{
+  "samples_audited": 499,
+  "total_tokens": 1738785,
+  "total_unmasked_assistant_tokens": 226161,
+  "assistant_loss_token_pct": 13.01,
+  "masked_out_observation_pct": 86.99,
+  "turn_count_mismatches": 0,
+  "forbidden_marker_leaks": 0,
+  "sample0_unmasked_previews": [
+    "I need to independently verify the claims made about repairing failing unit tests in the task_broker module. Let me start by examining the repository structure and running the tests to understand the current state.\n\n\n\n\n<",
+    "Let me examine the test file more closely to understand what's being tested, and then look at the source files mentioned in the claim to see their current implementation.\n\n\n\n\n<tool_call>\n{\"name\": \"read_file_slice\", \"argu"
+  ]
+}

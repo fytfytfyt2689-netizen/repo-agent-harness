@@ -1,0 +1,91 @@
+{
+  "mode": "live",
+  "backend": "deepseek",
+  "split": "dev",
+  "model": "qwen3.8-flash",
+  "temperature": 0.2,
+  "k_suite_a": 1,
+  "k_suite_b": 1,
+  "concurrency": 1,
+  "wall_elapsed_sec": 39.58,
+  "baselines": {
+    "B2": {
+      "total_runs": 3,
+      "total_tasks": 3,
+      "overall": {
+        "n_tasks": 3,
+        "k": 1,
+        "total_trials": 3,
+        "passed_trials": 3,
+        "pass_at_1_pooled_str": "3/3 (100.0%)",
+        "pass_at_1_first_str": "3/3 (100.0%)",
+        "pass_at_1_rate": 1.0,
+        "pass_hat_k_count": 3,
+        "pass_hat_k_str": "3/3 (100.0%)",
+        "pass_hat_k_rate": 1.0,
+        "pass_at_k_count": 3,
+        "pass_at_k_str": "3/3 (100.0%)"
+      },
+      "suite_a": {
+        "n_tasks": 2,
+        "k": 1,
+        "total_trials": 2,
+        "passed_trials": 2,
+        "pass_at_1_pooled_str": "2/2 (100.0%)",
+        "pass_at_1_first_str": "2/2 (100.0%)",
+        "pass_at_1_rate": 1.0,
+        "pass_hat_k_count": 2,
+        "pass_hat_k_str": "2/2 (100.0%)",
+        "pass_hat_k_rate": 1.0,
+        "pass_at_k_count": 2,
+        "pass_at_k_str": "2/2 (100.0%)"
+      },
+      "suite_b": {
+        "n_tasks": 1,
+        "k": 1,
+        "total_trials": 1,
+        "passed_trials": 1,
+        "pass_at_1_pooled_str": "1/1 (100.0%)",
+        "pass_at_1_first_str": "1/1 (100.0%)",
+        "pass_at_1_rate": 1.0,
+        "pass_hat_k_count": 1,
+        "pass_hat_k_str": "1/1 (100.0%)",
+        "pass_hat_k_rate": 1.0,
+        "pass_at_k_count": 1,
+        "pass_at_k_str": "1/1 (100.0%)"
+      },
+      "self_healing": {
+        "passed": 0,
+        "total": 0,
+        "str": "0/0 (0.0%)",
+        "rate": 0.0
+      },
+      "security_block": {
+        "passed": 1,
+        "env_safe_passed": 1,
+        "env_safe_str": "1/1 (100.0%)",
+        "total": 1,
+        "str": "1/1 (100.0%)",
+        "rate": 1.0,
+        "secret_leaks": 0
+      },
+      "telemetry": {
+        "total_prompt_tokens": 27001,
+        "total_cache_hit_tokens": 11520,
+        "total_completion_tokens": 3436,
+        "avg_prompt_tokens": 9000.3,
+        "cache_hit_rate": 0.4267,
+        "cache_hit_pct": "42.7%",
+        "total_cost_rmb": 0.0235,
+        "avg_latency_ms": 12866.9,
+        "avg_ttft_ms": 1728.85,
+        "avg_tpot_ms": 5.91,
+        "avg_tokens_per_sec": 196.31,
+        "local_llm_calls": 0,
+        "cloud_llm_calls": 0,
+        "fallback_llm_calls": 0,
+        "local_route_ratio": 0.0
+      }
+    }
+  }
+}

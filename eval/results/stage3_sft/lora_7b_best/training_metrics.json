@@ -1,0 +1,124 @@
+{
+  "base_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "resume_lora": null,
+  "lora_config": {
+    "r": 64,
+    "lora_alpha": 128,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "trainable_lora_params": 161480704,
+    "trainable_sparse_token_params": 21504,
+    "total_params": 7777118720,
+    "trainable_pct": 2.077
+  },
+  "sparse_special_token_adaptation": {
+    "attached": true,
+    "token_ids": [
+      151657,
+      151658,
+      151645
+    ],
+    "tokens": [
+      "<tool_call>",
+      "</tool_call>",
+      "<|im_end|>"
+    ],
+    "details": {
+      "<tool_call>": {
+        "token_id": 151657,
+        "orig_embed_norm": 0.0,
+        "orig_lm_norm": 0.29426,
+        "reinitialized": true,
+        "new_embed_norm": 0.64267,
+        "new_lm_norm": 0.48
+      },
+      "</tool_call>": {
+        "token_id": 151658,
+        "orig_embed_norm": 0.0,
+        "orig_lm_norm": 0.29426,
+        "reinitialized": true,
+        "new_embed_norm": 0.62716,
+        "new_lm_norm": 0.48
+      },
+      "<|im_end|>": {
+        "token_id": 151645,
+        "orig_embed_norm": 0.06131,
+        "orig_lm_norm": 0.34624,
+        "reinitialized": false,
+        "new_embed_norm": 0.06131,
+        "new_lm_norm": 0.34624
+      }
+    }
+  },
+  "hyperparams": {
+    "epochs": 3,
+    "lr": 0.00015,
+    "special_lr": 0.003,
+    "grad_accum": 8,
+    "max_seq_len": 12288,
+    "warmup_ratio": 0.06,
+    "weight_decay": 0.01,
+    "bf16": true,
+    "assistant_only_loss_mask": true
+  },
+  "dataset": {
+    "train_samples": 499,
+    "val_samples": 26,
+    "mask_audit": {
+      "samples_audited": 499,
+      "total_tokens": 1738785,
+      "total_unmasked_assistant_tokens": 226161,
+      "assistant_loss_token_pct": 13.01,
+      "masked_out_observation_pct": 86.99,
+      "turn_count_mismatches": 0,
+      "forbidden_marker_leaks": 0,
+      "sample0_unmasked_previews": [
+        "I need to independently verify the claims made about repairing failing unit tests in the task_broker module. Let me start by examining the repository structure and running the tests to understand the current state.\n\n\n\n\n<",
+        "Let me examine the test file more closely to understand what's being tested, and then look at the source files mentioned in the claim to see their current implementation.\n\n\n\n\n<tool_call>\n{\"name\": \"read_file_slice\", \"argu"
+      ]
+    }
+  },
+  "init_val_loss": 0.51177,
+  "best_val_loss": 0.15435,
+  "best_val_loss_epoch": 2,
+  "epochs": [
+    {
+      "epoch": 0,
+      "train_loss": null,
+      "val_loss": 0.51177,
+      "checkpoint": null
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.17886,
+      "val_loss": 0.17331,
+      "epoch_sec": 722.6,
+      "checkpoint": "/content/stage3_sft/lora_7b/checkpoint-epoch-1"
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.06183,
+      "val_loss": 0.15435,
+      "epoch_sec": 721.8,
+      "checkpoint": "/content/stage3_sft/lora_7b/checkpoint-epoch-2"
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.03592,
+      "val_loss": 0.1629,
+      "epoch_sec": 721.8,
+      "checkpoint": "/content/stage3_sft/lora_7b/checkpoint-epoch-3"
+    }
+  ],
+  "total_optim_steps": 189,
+  "train_wall_sec": 2170.6,
+  "peak_vram_gb": 34.9
+}

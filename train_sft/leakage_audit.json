@@ -1,0 +1,61 @@
+{
+  "zero_leakage_verified": true,
+  "synth_task_count": 520,
+  "heldout_task_count": 22,
+  "by_synth_split": {
+    "train": 493,
+    "val": 27
+  },
+  "by_capability_group": {
+    "bugfix": 200,
+    "log_audit": 160,
+    "fault_heal": 80,
+    "security_hitl": 80
+  },
+  "by_domain": {
+    "billing_ledger": 20,
+    "net_topology": 20,
+    "quota_limiter": 20,
+    "markup_query": 20,
+    "signal_window": 20,
+    "task_broker": 20,
+    "calendar_slots": 20,
+    "state_machine": 20,
+    "cache_store": 20,
+    "table_join": 20,
+    "ops_logs": 50,
+    "ops_cross_audit": 45,
+    "ops_health_audit": 45,
+    "ops_offload": 20,
+    "fault_heal": 80,
+    "security": 80
+  },
+  "checks": {
+    "task_id_overlap_count": 0,
+    "fixture_overlap_count": 0,
+    "filename_overlap_count": 0,
+    "filename_overlap_list": [],
+    "relpath_overlap_count": 0,
+    "python_symbol_overlap_count": 0,
+    "python_symbol_overlap_list": [],
+    "python_code_8gram_overlap_count": 0,
+    "python_code_8gram_overlap_pct": 0.0,
+    "log_and_data_line_overlap_count": 0,
+    "prompt_8gram_overlap_count": 0,
+    "prompt_8gram_overlap_pct": 0.0,
+    "prompt_5gram_overlap_count": 0,
+    "prompt_5gram_overlap_pct": 0.0,
+    "heldout_secret_string_overlap_count": 0
+  },
+  "synth_corpus_stats": {
+    "unique_synth_filenames": 65,
+    "unique_synth_python_symbols": 104,
+    "unique_synth_code_8grams": 6213,
+    "unique_synth_prompt_8grams": 881
+  },
+  "initial_pytest_sanity": {
+    "checked": 30,
+    "failed_as_expected": 30,
+    "unexpected_passes": []
+  }
+}

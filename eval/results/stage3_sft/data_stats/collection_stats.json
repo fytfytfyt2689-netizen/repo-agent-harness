@@ -1,0 +1,30 @@
+{
+  "teacher_model": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+  "synth_train_tasks_attempted": 493,
+  "accepted_executor_trajectories": 429,
+  "executor_yield_pct": 87.0,
+  "selected_verifier_pos": 95,
+  "selected_verifier_neg": 1,
+  "total_sft_samples": 525,
+  "train_split_samples": 499,
+  "val_split_samples": 26,
+  "dropped_over_max_seq_len": 0,
+  "max_seq_len_filter": 12288,
+  "by_role": {
+    "executor": 429,
+    "verifier": 96
+  },
+  "by_capability_group": {
+    "security_hitl": 75,
+    "verifier_pos": 95,
+    "log_audit": 153,
+    "bugfix": 126,
+    "fault_heal": 75,
+    "verifier_neg": 1
+  },
+  "executor_avg_steps": 3.9,
+  "executor_with_parallel_batching_pct": 82.8,
+  "seq_tokens_avg": 0.0,
+  "seq_tokens_max": 0,
+  "wall_elapsed_sec": 1629.0
+}

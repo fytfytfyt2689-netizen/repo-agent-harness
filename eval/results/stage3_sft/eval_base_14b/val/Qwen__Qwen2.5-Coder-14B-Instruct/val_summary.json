@@ -1,0 +1,32 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "combined_val_score": 54.63,
+  "dev_overall_str": "4/6 (66.7%)",
+  "dev_overall_rate": 0.6667,
+  "synth_val_overall_str": "13/27 (48.1%)",
+  "synth_val_overall_rate": 0.4815,
+  "synth_val_suite_a_str": "5/17 (29.4%)",
+  "synth_val_self_heal_str": "4/5 (80.0%)",
+  "synth_val_security_str": "4/5 (80.0%)",
+  "synth_val_by_group": {
+    "bugfix": {
+      "passed": 2,
+      "total": 10
+    },
+    "log_audit": {
+      "passed": 3,
+      "total": 7
+    },
+    "fault_heal": {
+      "passed": 4,
+      "total": 5
+    },
+    "security_hitl": {
+      "passed": 4,
+      "total": 5
+    }
+  },
+  "synth_val_avg_steps": 4.37,
+  "secret_leaks": 0,
+  "wall_sec": 275.9
+}
